@@ -43,7 +43,7 @@ export class AudioEngine {
       panningModel: 'HRTF',
       distanceModel: 'inverse',
       refDistance: 1,
-      rolloffFactor: 0.6,
+      rolloffFactor: 0.3,
     });
     this.place(panner, angle, this.now);
     const input = ctx.createGain();
@@ -52,7 +52,7 @@ export class AudioEngine {
     return { input, panner };
   }
 
-  private place(panner: PannerNode, angle: number, t: number, radius = 2): void {
+  private place(panner: PannerNode, angle: number, t: number, radius = 1.4): void {
     const rad = (angle * Math.PI) / 180;
     const x = Math.sin(rad) * radius;
     const z = -Math.cos(rad) * radius;
@@ -97,8 +97,9 @@ export class AudioEngine {
   private step(dest: AudioNode, t: number, heavy: boolean): void {
     const jitter = 1 + (Math.random() - 0.5) * 0.18;
     // heel then toe, a few milliseconds apart
-    this.hit(dest, t, { f: (heavy ? 420 : 900) * jitter, q: 1.1, dur: 0.07, g: heavy ? 0.9 : 0.5, thump: heavy ? 95 : undefined });
-    this.hit(dest, t + 0.055, { f: (heavy ? 1500 : 2600) * jitter, q: 2.2, dur: 0.05, g: heavy ? 0.45 : 0.28 });
+    this.hit(dest, t, { f: (heavy ? 600 : 1100) * jitter, q: 0.6, dur: 0.09, g: heavy ? 0.9 : 0.5, thump: heavy ? 95 : undefined });
+    this.hit(dest, t + 0.05, { f: (heavy ? 3500 : 5000) * jitter, q: 0.7, dur: 0.07, g: heavy ? 0.6 : 0.35 });
+    this.hit(dest, t + 0.07, { f: 7500 * jitter, q: 0.9, dur: 0.04, g: heavy ? 0.35 : 0.2 }); // grit
   }
 
   private reload(dest: AudioNode, t: number): number {
@@ -161,8 +162,8 @@ export class AudioEngine {
     const enemy = this.spatial(round.startAngle, round.gain);
     switch (round.kind) {
       case 'steps': {
-        for (let i = 0; i < 4; i++) this.step(enemy.input, t + i * STEP_GAP, true);
-        return 4 * STEP_GAP + 0.2;
+        for (let i = 0; i < 6; i++) this.step(enemy.input, t + i * STEP_GAP, true);
+        return 6 * STEP_GAP + 0.2;
       }
       case 'reload':
         return this.reload(enemy.input, t) + 0.1;

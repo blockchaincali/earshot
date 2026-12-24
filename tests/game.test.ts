@@ -70,11 +70,12 @@ describe('scoring', () => {
   it('gives full marks within 5 degrees', () => {
     expect(scoreRound(base, 94).points).toBe(1000);
   });
-  it('falls off with error and hits zero at 90 degrees', () => {
+  it('falls off with error and hits zero at 120 degrees', () => {
     const a = scoreRound(base, 110).points;
     const b = scoreRound(base, 140).points;
     expect(a).toBeGreaterThan(b);
-    expect(scoreRound(base, 180).points).toBe(0);
+    expect(scoreRound(base, 215).points).toBe(0);
+    expect(scoreRound(base, 180).points).toBeGreaterThan(0);
   });
   it('names a front/back flip and gives partial credit', () => {
     const r: Round = { ...base, angle: 30, startAngle: 30 };

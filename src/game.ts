@@ -60,12 +60,12 @@ const PLAN: { kind: SoundKind; gain: number; line: string }[] = [
   { kind: 'steps', gain: 1.0, line: 'Footsteps. Somewhere close.' },
   { kind: 'steps', gain: 0.95, line: 'Again. Trust your ears.' },
   { kind: 'reload', gain: 0.9, line: 'Someone is reloading.' },
-  { kind: 'steps', gain: 0.6, line: 'Quieter now.' },
+  { kind: 'steps', gain: 0.75, line: 'Quieter now.' },
   { kind: 'door', gain: 0.8, line: 'A door. Listen.' },
-  { kind: 'steps', gain: 0.42, line: 'Barely there.' },
+  { kind: 'steps', gain: 0.6, line: 'Softer still.' },
   { kind: 'decoy', gain: 0.85, line: 'Two sets of steps. The chime is your teammate. Find the enemy.' },
-  { kind: 'decoy', gain: 0.55, line: 'Teammate again. Ignore the chime.' },
-  { kind: 'reload', gain: 0.35, line: 'A quiet reload. Far off.' },
+  { kind: 'decoy', gain: 0.7, line: 'Teammate again. Ignore the chime.' },
+  { kind: 'reload', gain: 0.55, line: 'A quiet reload.' },
   { kind: 'moving', gain: 0.8, line: 'They are moving. Click where they stop.' },
 ];
 
@@ -106,8 +106,8 @@ export function scoreRound(round: Round, click: number | null): RoundResult {
     return { error, points: 0, flip: false, hitDecoy: true, missed: false };
   }
   let points = 0;
-  if (error <= 5) points = MAX_POINTS;
-  else if (error < 90) points = Math.round(MAX_POINTS * Math.pow(1 - (error - 5) / 85, 1.6));
+  if (error <= 10) points = MAX_POINTS;
+  else if (error < 120) points = Math.round(MAX_POINTS * Math.pow(1 - (error - 10) / 110, 1.4));
   // Front/back confusion is the most common hearing error. Name it and give partial credit.
   const flip = error > 45 && angDiff(mirror(round.angle), click) <= 20;
   if (flip) points = Math.max(points, 250);

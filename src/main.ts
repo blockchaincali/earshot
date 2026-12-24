@@ -8,7 +8,7 @@ import { channel, clear, load, placeToday, save, top, type LiveMsg } from './sto
 
 type State = 'attract' | 'check' | 'intro' | 'listen' | 'answer' | 'reveal' | 'results';
 
-const ANSWER_SECONDS = 6;
+const ANSWER_SECONDS = 8;
 const IDLE_RESET_MS = 20000;
 const params = new URLSearchParams(location.search);
 const BOT = params.has('bot'); // automated play for testing and recording
@@ -42,6 +42,7 @@ let revealResult: RoundResult | null = null;
 let timers: number[] = [];
 let clearArmedAt = 0;
 let summary: RunSummary | null = null;
+let listening = false;
 
 // ---------- helpers ----------
 
@@ -163,16 +164,18 @@ function nextRound(): void {
   type(prompt, round.line, 60).then(() => {
     if (state !== 'intro') return;
     later(250, () => {
-      setState('listen');
-      prompt.textContent = 'Listening…';
+      setState('answer');
+      listening = true;
+      prompt.textContent = round.kind === 'moving' ? 'Listening… click where they stop.' : 'Listening… click when you know.';
       const dur = audio.playRound(round);
+      answerEnds = performance.now() + dur * 1000 + ANSWER_SECONDS * 1000;
       later(dur * 1000, () => {
-        setState('answer');
-        answerEnds = performance.now() + ANSWER_SECONDS * 1000;
+        listening = false;
+        if (state !== 'answer') return;
         prompt.textContent = 'Where was it? Click the radar.';
         audio.blip('tick');
         if (BOT) later(500 + Math.random() * 700, () => answer(botGuess(round)));
-        later(ANSWER_SECONDS * 1000, () => { if (state === 'answer' && click === null) answer(null); });
+        later(ANSWER_SECONDS * 1000, () => { if (state === 'answer' && click === null && run[idx] === round) answer(null); });
       });
     });
   });
@@ -212,6 +215,7 @@ function answer(angle: number | null): void {
 
 function showResults(): void {
   setState('results');
+  hud.classList.add('hidden');
   summary = summarise(results);
   const s = summary;
   const rank = rankFor(s.score);
@@ -300,7 +304,7 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerdown', (e) => {
   lastInput = performance.now();
   if (state === 'attract') { startRun(); return; }
-  if (state === 'answer' && e.target === canvas) { audio.blip('lock'); answer(pointerAngle(e)); }
+  if (state === 'answer' && e.target === canvas && !(listening && run[idx]?.kind === 'moving')) { listening = false; audio.blip('lock'); answer(pointerAngle(e)); }
 });
 window.addEventListener('keydown', (e) => {
   lastInput = performance.now();
@@ -405,11 +409,11 @@ function draw(now: number): void {
   label('R', cx + lab, cy, document.body.classList.contains('lr-right') ? COL.sky : COL.dim + '0.55)', document.body.classList.contains('lr-right') ? 30 : 14, 800);
 
   // sonar pulses: non-directional, so spectators see "listening" without a giveaway
-  if (state === 'listen' || state === 'attract' || state === 'check') {
-    const speed = state === 'listen' ? 1.1 : 0.35;
+  if (listening || state === 'attract' || state === 'check') {
+    const speed = listening ? 1.1 : 0.35;
     for (let k = 0; k < 3; k++) {
       const p = ((now / 1000) * speed + k / 3) % 1;
-      ctx.strokeStyle = `rgba(92,200,255,${(1 - p) * (state === 'listen' ? 0.5 : 0.18)})`;
+      ctx.strokeStyle = `rgba(92,200,255,${(1 - p) * (listening ? 0.5 : 0.18)})`;
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, 18 + p * R, 0, Math.PI * 2); ctx.stroke();
     }
@@ -417,7 +421,7 @@ function draw(now: number): void {
 
   // answer countdown ring
   if (state === 'answer') {
-    const left = Math.max(0, (answerEnds - now) / (ANSWER_SECONDS * 1000));
+    const left = listening ? 1 : Math.max(0, Math.min(1, (answerEnds - now) / (ANSWER_SECONDS * 1000)));
     ctx.strokeStyle = left < 0.34 ? COL.amber : COL.sky;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(cx, cy, R + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); ctx.stroke();
