@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Earshot: find the enemy by sound</title>
+  <meta name="description" content="A 60-second booth mini game: put on the headset, hear a footstep, click where it came from. Built for the Cloud9 x JetBrains Sky's The Limit Hackathon 2026." />
+  <meta name="theme-color" content="#04060b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body data-state="attract">
+  <canvas id="radar" aria-label="Sound radar. Click where you heard the sound."></canvas>
+  <header id="hud" class="hidden">
+    <div class="brand">EARSHOT</div>
+    <div id="dots" class="dots"></div>
+    <div class="scorebox"><span>SCORE</span><b id="score">0</b></div>
+  </header>
+  <div id="speech">
+    <div id="prompt" class="prompt"></div>
+    <div id="sub" class="sub"></div>
+  </div>
+  <section id="panel" class="hidden"></section>
+  <footer class="keys">F fullscreen · Esc back to start · headphones recommended</footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

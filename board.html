@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Earshot: today's best ears</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="board">
+  <main class="boardwrap">
+    <header class="bhead">
+      <div class="logo small"><span class="ring r1"></span><span class="ring r2"></span><span class="ear"></span></div>
+      <div><h1>EARSHOT</h1><p>Today's best ears · find the enemy by sound</p></div>
+      <div id="live" class="live">Waiting for the next player</div>
+    </header>
+    <section class="bgrid">
+      <ol id="top" class="top"></ol>
+      <aside class="side">
+        <div class="stat"><span>Sharpest ear today</span><b id="sharp">–</b><em id="sharpby"></em></div>
+        <div class="stat"><span>Latest run</span><b id="last">–</b><em id="lastby"></em></div>
+        <div class="stat"><span>Players today</span><b id="count">0</b></div>
+        <div class="stat"><span>All-time best</span><b id="alltime">–</b><em id="alltimeby"></em></div>
+      </aside>
+    </section>
+    <footer class="bfoot">Scores stay on this booth machine. No account, no Wi-Fi needed.</footer>
+  </main>
+  <script type="module" src="/src/board.ts"></script>
+</body>
+</html>
