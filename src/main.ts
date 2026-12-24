@@ -145,11 +145,16 @@ async function startRun(): Promise<void> {
   renderDots();
   setState('check');
   sub.textContent = '';
-  type(prompt, 'Headset check: left, then right.');
-  const d = audio.leftRight();
-  later(80, () => document.body.classList.add('lr-left'));
-  later(780, () => { document.body.classList.remove('lr-left'); document.body.classList.add('lr-right'); });
-  later(d * 1000 + 200, () => { document.body.classList.remove('lr-right'); nextRound(); });
+  type(prompt, 'Headset check. Hear how each side sounds.');
+  const d = audio.calibrate();
+  const order = ['lr-left', 'lr-right', 'lr-front', 'lr-back'];
+  const words = ['Left.', 'Right.', 'In front: clear and bright.', 'Behind: duller.'];
+  order.forEach((c, k) => later(100 + k * 900, () => {
+    document.body.classList.remove(...order);
+    document.body.classList.add(c);
+    sub.textContent = words[k];
+  }));
+  later(d * 1000 + 300, () => { document.body.classList.remove(...order); sub.textContent = ''; nextRound(); });
 }
 
 function nextRound(): void {
@@ -403,8 +408,9 @@ function draw(now: number): void {
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   }
   const lab = R * 1.16;
-  label('FRONT', cx, cy - lab, COL.dim + '0.75)', 12, 700);
-  label('BACK', cx, cy + lab, COL.dim + '0.55)', 12, 700);
+  const on = (c: string) => document.body.classList.contains(c);
+  label('FRONT', cx, cy - lab, on('lr-front') ? COL.sky : COL.dim + '0.75)', on('lr-front') ? 22 : 12, 800);
+  label('BACK', cx, cy + lab, on('lr-back') ? COL.sky : COL.dim + '0.55)', on('lr-back') ? 22 : 12, 800);
   label('L', cx - lab, cy, document.body.classList.contains('lr-left') ? COL.sky : COL.dim + '0.55)', document.body.classList.contains('lr-left') ? 30 : 14, 800);
   label('R', cx + lab, cy, document.body.classList.contains('lr-right') ? COL.sky : COL.dim + '0.55)', document.body.classList.contains('lr-right') ? 30 : 14, 800);
 

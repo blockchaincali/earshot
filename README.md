@@ -4,8 +4,8 @@
 
 Put on the headset. A footstep, a reload or a door sounds somewhere around you in 3D. Click where it came from on the radar. The screen then shows everyone watching where the sound really was, and how many degrees you were off. Ten calls, one minute, one score.
 
-- **Play:** https://blockchaincali.github.io/earshot/ (headphones on)
-- **Booth leaderboard (second monitor):** https://blockchaincali.github.io/earshot/board.html
+- **Play:** https://playearshot.vercel.app (headphones on)
+- **Booth leaderboard (second monitor):** https://playearshot.vercel.app/board.html
 
 ## Why this game
 
@@ -24,9 +24,9 @@ Every tactical shooter player knows the call "one on B, I heard steps". Hearing 
 | 9 | A quiet reload | Far off |
 | 10 | Moving footsteps | Click where they stop |
 
-**Scoring:** 1,000 points within 5° of the sound, falling to 0 at 90° off. Clicking your teammate scores nothing.
+**Scoring:** 1,000 points within 10° of the sound, falling to 0 at 120° off. You can click as soon as you have a read. Clicking your teammate scores nothing.
 
-**Front/back flips:** the most common hearing mistake is mixing up a sound in front with one behind on the same side. Earshot names it ("Front and back flipped") and gives partial credit instead of a flat zero. The results screen gives one coaching tip based on your run.
+**Front/back flips:** the most common hearing mistake is mixing up a sound in front with one behind on the same side. Earshot makes sounds behind you duller, the way real ears hear them, names a flip when it happens ("Front and back flipped") and gives partial credit instead of a flat zero. The results screen gives one coaching tip based on your run.
 
 **Ranks:** EARPLUGS IN, ROOKIE EARS, SOUND READER, TRACKER, EARSHOT, RADAR.
 
@@ -34,7 +34,7 @@ Every tactical shooter player knows the call "one on B, I heard steps". Hearing 
 
 - **One input:** click (or tap) the radar. Nothing to learn.
 - **About 60 seconds a run**, so the line keeps moving.
-- **Headset check** at the start of every run: a tick on the left, then on the right.
+- **Headset check** at the start of every run: footsteps on the left, right, in front and behind, so players learn how each side sounds.
 - **Spectator-friendly:** while the sound plays the screen shows only non-directional rings, so watchers can't give it away. The reveal is the moment the crowd sees.
 - **Live leaderboard** on a second monitor (`board.html`): today's top ten, the sharpest ear, the latest run and a "now playing" status. It updates the moment a score is saved, through `localStorage` and `BroadcastChannel`. **No server, no account, no Wi-Fi.**
 - **Resets itself:** the results screen saves and returns to the title after 20 seconds idle, and a run abandoned for three calls in a row goes back to the start.

@@ -37,7 +37,7 @@ export class AudioEngine {
   }
 
   /** A panner fixed (or automated) around the listener. Returns its input node. */
-  private spatial(angle: number, gain: number): { input: GainNode; panner: PannerNode } {
+  private spatial(angle: number, gain: number): { input: GainNode; panner: PannerNode; pinna: BiquadFilterNode } {
     const ctx = this.ctx!;
     const panner = new PannerNode(ctx, {
       panningModel: 'HRTF',
@@ -48,8 +48,12 @@ export class AudioEngine {
     this.place(panner, angle, this.now);
     const input = ctx.createGain();
     input.gain.value = gain;
-    input.connect(panner).connect(this.master);
-    return { input, panner };
+    const pinna = ctx.createBiquadFilter();
+    pinna.type = 'lowpass';
+    pinna.Q.value = 0.5;
+    this.shade(pinna, angle, this.now);
+    input.connect(pinna).connect(panner).connect(this.master);
+    return { input, panner, pinna };
   }
 
   private place(panner: PannerNode, angle: number, t: number, radius = 1.4): void {
@@ -63,6 +67,12 @@ export class AudioEngine {
     } else {
       (panner as unknown as { setPosition(x: number, y: number, z: number): void }).setPosition(x, 0, z);
     }
+  }
+
+  /** Sounds behind the head lose their highs. 0 = front (open), 180 = behind (dull). */
+  private shade(filter: BiquadFilterNode, angle: number, t: number): void {
+    const back = (1 - Math.cos((angle * Math.PI) / 180)) / 2; // 0 front .. 1 behind
+    filter.frequency.setValueAtTime(18000 * Math.pow(1800 / 18000, back), t);
   }
 
   /** Filtered noise burst with an optional low thump. The building block of steps and clicks. */
@@ -183,7 +193,9 @@ export class AudioEngine {
         const span = signedSpan(round.startAngle, round.angle);
         for (let i = 0; i < n; i++) {
           const at = t + i * STEP_GAP;
-          this.place(enemy.panner, round.startAngle + (span * i) / (n - 1), at);
+          const a = round.startAngle + (span * i) / (n - 1);
+          this.place(enemy.panner, a, at);
+          this.shade(enemy.pinna, a, at);
           this.step(enemy.input, at, true);
         }
         return n * STEP_GAP + 0.2;
@@ -191,17 +203,16 @@ export class AudioEngine {
     }
   }
 
-  /** Headphone check: a tick on the left, then on the right. */
-  leftRight(): number {
+  /** Headphone check: two steps each on the left, right, in front and behind (0.9 s apart). */
+  calibrate(): number {
     if (!this.ctx) return 0;
     const t = this.now + 0.1;
-    const left = this.spatial(270, 0.9);
-    const right = this.spatial(90, 0.9);
-    this.hit(left.input, t, { f: 1800, q: 4, dur: 0.08, g: 0.9 });
-    this.hit(left.input, t + 0.18, { f: 1800, q: 4, dur: 0.08, g: 0.9 });
-    this.hit(right.input, t + 0.8, { f: 1800, q: 4, dur: 0.08, g: 0.9 });
-    this.hit(right.input, t + 0.98, { f: 1800, q: 4, dur: 0.08, g: 0.9 });
-    return 1.2;
+    [270, 90, 0, 180].forEach((a, k) => {
+      const src = this.spatial(a, 0.9);
+      this.step(src.input, t + k * 0.9, true);
+      this.step(src.input, t + k * 0.9 + 0.32, true);
+    });
+    return 3.7;
   }
 
   /** Non-spatial interface sounds. */

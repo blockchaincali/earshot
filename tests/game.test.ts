@@ -81,7 +81,7 @@ describe('scoring', () => {
     const r: Round = { ...base, angle: 30, startAngle: 30 };
     const res = scoreRound(r, 150);
     expect(res.flip).toBe(true);
-    expect(res.points).toBe(250);
+    expect(res.points).toBe(400);
   });
   it('gives nothing for clicking the teammate', () => {
     const r: Round = { ...base, kind: 'decoy', angle: 0, startAngle: 0, decoyAngle: 180 };
